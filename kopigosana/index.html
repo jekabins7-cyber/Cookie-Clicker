@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cookie Clicker</title>
+    <style>
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+        .falling-cookie {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            pointer-events: none;
+            z-index: -1;
+            animation: fall 3s linear forwards;
+        }
+    </style>
+</head>
+
+<body style="display: flex; height: 100vh; background-color: black; color: white;">
+    <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+        <div id="counter" style="margin-bottom: 150px; font-size: 75px; margin-left: -50px; background-image: url('cookie png 2.png'); background-size: cover; background-repeat: no-repeat; background-position: center; background-color: transparent; width: 200px; height: 200px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.7);">0</div>
+        <button style="transform: scale(5); margin-left: -50px; background-color: #444; color: white; border: 2px solid #666; border-radius: 10px; padding: 10px 20px;" onclick="incrementCounter()">Cookie Clicker</button>
+    </div>
+    <div style="width: 240px; padding: 20px; background-color: #222; color: white; border-left: 1px solid #444;">
+        <h3 style="margin-top: 0;">Shop</h3>
+        <div style="margin-bottom: 20px;">
+            <div style="font-size: 14px; opacity: 0.8;">Money</div>
+            <div style="font-size: 24px; font-weight: bold;">$<span id="money">0</span></div>
+        </div>
+        <div style="background: #111; border: 1px solid #333; border-radius: 12px; padding: 15px;">
+            <div style="font-size: 16px; font-weight: bold; margin-bottom: 10px;">Shop</div>
+            <div style="margin-bottom: 10px;">
+                <button onclick="buyAutoClicker()" style="width: 100%; padding: 8px; background: #333; color: white; border: 1px solid #555; border-radius: 5px; cursor: pointer;">Auto Clicker - $<span id="autoClickerPrice">50</span></button>
+                <div style="font-size: 12px; color: #aaa; margin-top: 5px;">+1 Cookies/Second</div>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <button onclick="buyCookieOven()" style="width: 100%; padding: 8px; background: #333; color: white; border: 1px solid #555; border-radius: 5px; cursor: pointer;">Cookie Oven - $<span id="cookieOvenPrice">120</span></button>
+                <div style="font-size: 12px; color: #aaa; margin-top: 5px;">+1 Click Value</div>
+            </div>
+            <div style="margin-bottom: 10px;">
+                <button onclick="buyGrandma()" style="width: 100%; padding: 8px; background: #333; color: white; border: 1px solid #555; border-radius: 5px; cursor: pointer;">Grandma - $<span id="grandmaPrice">500</span></button>
+                <div style="font-size: 12px; color: #aaa; margin-top: 5px;">+5 Cookies/Second</div>
+            </div>
+            <div>
+                <button onclick="buyFactory()" style="width: 100%; padding: 8px; background: #333; color: white; border: 1px solid #555; border-radius: 5px; cursor: pointer;">Factory - $<span id="factoryPrice">1000</span></button>
+                <div style="font-size: 12px; color: #aaa; margin-top: 5px;">+10 Cookies/Second</div>
+            </div>
+        </div>
+        <div style="margin-top: 20px; background: #111; border: 1px solid #333; border-radius: 12px; padding: 15px;">
+            <div style="font-size: 14px; font-weight: bold; margin-bottom: 10px;">Cheat Code</div>
+            <input type="text" id="cheatCode" placeholder="Enter code..." style="width: 150px; padding: 8px; background: #333; color: white; border: 1px solid #555; border-radius: 5px; margin-bottom: 10px;">
+            <button onclick="enterCode()" style="width: 100%; padding: 8px; background: #555; color: white; border: 1px solid #777; border-radius: 5px; cursor: pointer; margin-bottom: 10px;">Enter Code</button>
+            <button onclick="toggleAutoClick()" id="toggleButton" style="width: 100%; padding: 8px; background: #666; color: white; border: 1px solid #888; border-radius: 5px; cursor: pointer;">Toggle Auto-Click (50 CPS)</button>
+        </div>
+        <div style="margin-top: 20px;">
+            <h3 style="margin-bottom: 10px;">Stats</h3>
+            <ul style="padding-left: 18px; margin: 0; list-style: disc; color: #ddd;">
+                <li>Click Value: $<span id="clickValue">1</span></li>
+                <li>Total Clicks: <span id="totalClicks">0</span></li>
+                <li>Cookies Per Second: <span id="cookiesPerSecond">0</span></li>
+            </ul>
+        </div>
+    </div>
+    <script>
+        let clicks = 0;
+        let money = 0;
+        let clickValue = 1;
+        let cookiesPerSecond = 0;
+        let autoClickerPrice = 50;
+        let cookieOvenPrice = 120;
+        let grandmaPrice = 500;
+        let factoryPrice = 1000;
+        let cheatActivated = false;
+        let autoClickEnabled = false;
+        let autoClickInterval;
+
+        function incrementCounter() {
+            clicks++;
+            money += clickValue;
+            document.getElementById('counter').innerText = clicks;
+            document.getElementById('totalClicks').innerText = clicks;
+            document.getElementById('money').innerText = money;
+
+            // Create falling cookie
+            const cookie = document.createElement('img');
+            cookie.src = 'cookie png 2.png';
+            cookie.className = 'falling-cookie';
+            cookie.style.left = Math.random() * (window.innerWidth - 50) + 'px';
+            document.body.appendChild(cookie);
+
+            // Remove after animation
+            setTimeout(() => {
+                document.body.removeChild(cookie);
+            }, 3000);
+        }
+
+        function buyAutoClicker() {
+            if (money >= autoClickerPrice) {
+                money -= autoClickerPrice;
+                cookiesPerSecond += 1;
+                autoClickerPrice *= 2;
+                updateDisplays();
+            }
+        }
+
+        function buyCookieOven() {
+            if (money >= cookieOvenPrice) {
+                money -= cookieOvenPrice;
+                clickValue += 1;
+                cookieOvenPrice *= 2;
+                updateDisplays();
+            }
+        }
+
+        function buyGrandma() {
+            if (money >= grandmaPrice) {
+                money -= grandmaPrice;
+                cookiesPerSecond += 5;
+                grandmaPrice += 500;
+                updateDisplays();
+            }
+        }
+
+        function buyFactory() {
+            if (money >= factoryPrice) {
+                money -= factoryPrice;
+                cookiesPerSecond += 10;
+                factoryPrice += 500;
+                updateDisplays();
+            }
+        }
+
+        function updateDisplays() {
+            document.getElementById('money').innerText = money;
+            document.getElementById('clickValue').innerText = clickValue;
+            document.getElementById('cookiesPerSecond').innerText = cookiesPerSecond;
+            document.getElementById('autoClickerPrice').innerText = autoClickerPrice;
+            document.getElementById('cookieOvenPrice').innerText = cookieOvenPrice;
+            document.getElementById('grandmaPrice').innerText = grandmaPrice;
+            document.getElementById('factoryPrice').innerText = factoryPrice;
+        }
+
+        function enterCode() {
+            const code = document.getElementById('cheatCode').value;
+            if (code === '2345' && !cheatActivated) {
+                cheatActivated = true;
+                cookiesPerSecond += 10;
+                alert('Cheat activated! Use the toggle button for auto-click at 50 CPS, and +10 CPS bonus!');
+                updateDisplays();
+            } else if (cheatActivated) {
+                alert('Code already used!');
+            } else {
+                alert('Invalid code!');
+            }
+        }
+
+        function toggleAutoClick() {
+            if (!cheatActivated) {
+                alert('Activate cheat first!');
+                return;
+            }
+            autoClickEnabled = !autoClickEnabled;
+            if (autoClickEnabled) {
+                autoClickInterval = setInterval(incrementCounter, 20);
+                document.getElementById('toggleButton').innerText = 'Stop Auto-Click';
+                document.getElementById('toggleButton').style.background = '#888';
+            } else {
+                clearInterval(autoClickInterval);
+                document.getElementById('toggleButton').innerText = 'Toggle Auto-Click (50 CPS)';
+                document.getElementById('toggleButton').style.background = '#666';
+            }
+        }
+
+        // Auto-generate cookies
+        setInterval(() => {
+            if (cookiesPerSecond > 0) {
+                money += cookiesPerSecond;
+                document.getElementById('money').innerText = money;
+            }
+        }, 1000);
+
+        // Initialize displays
+        updateDisplays();
+    </script>
+</body>
+</html> 
